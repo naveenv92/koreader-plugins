@@ -56,11 +56,11 @@ function Sleep:footer(bb)
     local w,h=self.dimen.w,self.dimen.h
     local function x(n) return round(n*w/1080) end
     local function y(n) return round(n*h/1440) end
-    local function label(str,left,cy,width,size)
+    local function label(str,cy,width,size)
         local pts=math.max(8,round(x(size)*100/Screen:scaleBySize(100)))
         local t=Text:new{text=str,face=Font:getFace("scfont",pts),max_width=x(width),bold=true,fgcolor=K}
         local d=t:getSize()
-        t:paintTo(bb,x(left)+round((x(width)-d.w)/2),y(cy)-round(d.h/2))
+        t:paintTo(bb,x(1020)-d.w,y(cy)-round(d.h/2))
         t:free()
     end
     local function dot(cx,cy,r)
@@ -72,15 +72,15 @@ function Sleep:footer(bb)
     end
     if self.pages then
         local text="PAGE "..self.pages
-        local step=math.min(7,690/(6*#text))
-        matrix(dot,text,63,1344-3*step,step,6*step,step*.39)
+        local step=math.min(6,690/(6*#text))
+        matrix(dot,text,63,1344-3*step,step,6*step,step*.35)
     end
-    if self.battery then label("BATT "..self.battery.."%",760,1344,260,28) end
+    if self.battery then label("BATT "..self.battery.."%",1344,260,28) end
     if self.progress then
         for i=1,40 do
             dot(65+(i-1)*21,1400,i<=round(self.progress*.4) and 6 or 2)
         end
-        label(self.progress.."%",900,1400,127,28)
+        label(self.progress.."%",1400,127,28)
     else
         bb:paintRect(x(60),y(1400),x(960),2,K)
     end
@@ -380,7 +380,7 @@ function View:draw(bb)
     bb:paintRect(0,0,self.dimen.w,self.dimen.h,W)
     label(os.date("%H:%M"),34,35,150,30)
     rect(171,34,276,2)
-    label("MENU",452,35,154,24,K,true,true)
+    label("MENU",463,35,154,30,K,true,true)
     rect(612,34,226,2)
     local battery=optional(function() return Device:getPowerDevice():getCapacity() end)
     label(battery and ("BATT "..battery.."%") or "BATT --",850,35,204,30,K,true)
@@ -390,14 +390,15 @@ function View:draw(bb)
     dot(985,143,46) dot(985,143,42,W)
     label("X",939,143,92,42,K,true)
     if not self.path then
-        local y=#self.list==0 and 300 or 710
+        local y=#self.list==0 and 300 or 714
+        rect(30,y-54,1020,2)
         for i,title in ipairs({"PAGES TODAY","TIME TODAY","PAGES YTD","TIME YTD","STREAK"}) do
             local x=30+(i-1)*204
             if i>1 then rect(x,y-34,2,68) end
             label(title,x,y-23,204,21,K,true)
             label(self.stats and self.stats[i] or "--",x+4,y+18,196,32,K,true,true)
         end
-        rect(30,y+58,1020,2)
+        rect(30,y+54,1020,2)
     end
     if self.path then
         label(name(self.path),36,262,1008,38,K,false,true)

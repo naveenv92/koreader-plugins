@@ -82,9 +82,9 @@ m.dotshelf.sub_item_table[2].callback() top=fm plugin:new{ui=fm} assert(top.fm==
 print('PASS | layout bounds, empty history, missing file and cover, folders, back, pages, recent books, resume, search, close, startup')
 local labels,images={},0
 local old=widget.paintTo
-function widget:paintTo(...)
- if self.text then labels[self.text]=true else images=images+1 end
- return old(self,...)
+function widget:paintTo(buffer,x,y)
+ if self.text then labels[self.text]=x+self:getSize().w else images=images+1 end
+ return old(self,buffer,x,y)
 end
 local root='/books/Adam Higginbotham'
 local count=1
@@ -210,7 +210,7 @@ for _,size in ipairs({{1000,1500},{2000,900},{500,500},{600,1300}}) do
  assert(window.ready and lay[1]==img and math.abs(2*lay.left+img.width-1236)<=1)
  assert(math.abs(img.width/img.height-size[1]/size[2])<.01)
  labels={} lay:paintTo(bb)
- assert(not labels["PAGE 0 / 676"] and labels["0%"] and labels["BATT 88%"])
+ assert(not labels["PAGE 0 / 676"] and labels["0%"] and labels["BATT 88%"]==labels["0%"])
  local dots=0
  lay:footer({paintRect=function(_,x,y,w,h)
     if y<1380*1648/1440 then dots=dots+1 end
