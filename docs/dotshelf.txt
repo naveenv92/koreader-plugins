@@ -1,0 +1,60 @@
+DOT SHELF 0.6 BETA
+Paperwhite 11th generation (2021) • KOReader 2026.07.2 • Portrait
+
+UPDATE
+Quit KOReader completely. Extract the ZIP on your computer. Back up the
+old dotshelf.koplugin folder on your computer and replace just that folder
+on the Kindle. Check for koreader/plugins/dotshelf.koplugin/main.lua and
+_meta.lua. Do not replace the entire plugins folder. Eject and start KOReader.
+
+Open the file manager's top menu, first tab > NEW: Dot Shelf > Open library.
+Start in the directory with your author folders. If Dot Shelf is missing,
+check folder nesting and Plugin management, then restart KOReader.
+
+HOME
+Home lists books with saved progress above zero and below completion in
+KOReader history, most recent first. Finished, on-hold, missing and reset
+books stay off Home. Files still lists all your accessible books.
+No active entries? Tap BROWSE FILES to pick your next book.
+Tap the black card or a cover to read. The top bar shows BATT and the charge level.
+
+SWIPES IN DOT SHELF
+Swipe right for the next page, left for the previous page.
+Swipe left on the first page of a folder to return to its parent page.
+Swipe left on the first page of Files to return to your Library page.
+Swipe right on the last Library page to enter Files.
+Reading gestures inside a book are unchanged.
+Tap MENU or swipe down for KOReader's menu. X returns to the standard
+browser. Search opens KOReader search outside Dot Shelf.
+When you return from a book opened here, Dot Shelf requests the last Files
+folder and page, or page one of Home. To use it at file manager startup,
+enable Open when file manager starts in the Dot Shelf submenu.
+
+FILES
+Author folders show eight rows per page. Folders containing books show
+up to four books per page, with larger artwork for one or two books.
+Partial progress appears by the author. Finished books are lightly faded.
+Tap one for Cancel, Resume or Start over. Hold a book row to reset its
+position after confirmation. Start over and Reset progress clear the saved
+local position and return finished or on-hold books to Reading. They keep
+bookmarks, highlights, ratings and reading statistics. No in-plugin undo.
+Progress sync may restore a remote position. Back goes up one level.
+
+SLEEP COVER
+Enabled by default for KOReader's current-book-cover sleep mode only.
+Leave KOReader running and press the power button. A centered cover fits
+within 88% of the width and 83% of the height, preserving its proportions.
+The frame and status strip replace the normal cover message during sleep.
+PAUSED, current and total pages, battery level and a dotted progress strip
+use available KOReader values at sleep time. The sleep cover follows the
+current or last book, even at zero progress. It is independent of Home.
+Excluded books, unavailable covers and other modes use KOReader's fallback.
+This does not change the Kindle system lock screen after exiting KOReader.
+To restore the stock cover and message, uncheck Framed sleep cover in the
+Dot Shelf submenu. Your original message settings are retained.
+
+ROLLBACK AND TESTING
+Quit KOReader and remove just dotshelf.koplugin or restore the old folder.
+The sleep layout runs in memory. It does not edit KOReader installation
+files. Checked Lua syntax, simulated navigation, metadata filtering, reset,
+layout and sleep-screen behavior. No live KOReader or Paperwhite test.
