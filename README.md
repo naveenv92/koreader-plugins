@@ -10,7 +10,7 @@ Independent plugins for [KOReader](https://github.com/koreader/koreader). Each f
 
 - **Library** shows books in progress. When the list is empty, choose **Browse Files** to start a book.
 - **Files** keeps your author folders and displays covers, titles, authors and reading progress. Tap a finished book to resume or start over.
-- **Navigation** remembers your folder and page when you return from reading. Swipe left to go back, right to go forward and down for the KOReader menu.
+- **Navigation** remembers your folder and page when you return from reading. Swipe right to go back, left to go forward and down for the KOReader menu.
 - **Sleep cover** frames the current cover with a dotted progress strip, page count and battery level. You can turn it off in Dot Shelf.
 
 ### Install

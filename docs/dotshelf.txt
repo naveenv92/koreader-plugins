@@ -19,10 +19,10 @@ No active entries? Tap BROWSE FILES to pick your next book.
 Tap the black card or a cover to read. The top bar shows BATT and the charge level.
 
 SWIPES IN DOT SHELF
-Swipe right for the next page, left for the previous page.
-Swipe left on the first page of a folder to return to its parent page.
-Swipe left on the first page of Files to return to your Library page.
-Swipe right on the last Library page to enter Files.
+Swipe left for the next page, right for the previous page.
+Swipe right on the first page of a folder to return to its parent page.
+Swipe right on the first page of Files to return to your Library page.
+Swipe left on the last Library page to enter Files.
 Reading gestures inside a book are unchanged.
 Tap MENU or swipe down for KOReader's menu. X returns to the standard
 browser. Search opens KOReader search outside Dot Shelf.

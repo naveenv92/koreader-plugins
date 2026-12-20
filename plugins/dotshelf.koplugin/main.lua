@@ -612,11 +612,11 @@ function View:goBack()
 end
 function View:onShelfSwipe(_,g)
     if g.direction=="south" then return self:showMenu() end
-    if g.direction=="west" then
+    if g.direction=="east" then
         if self.page==1 and self.path then return self:goBack() end
         return self:step(-1)
     end
-    if g.direction=="east" then
+    if g.direction=="west" then
         if not self.path and self.page==self.pages then return self:openFiles() end
         return self:step(1)
     end
