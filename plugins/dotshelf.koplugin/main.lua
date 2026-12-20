@@ -361,6 +361,13 @@ function View:draw(bb)
         t:paintTo(bb,X(x)+(center and round((px(w)-d.w)/2) or 0),Y(y)-round(d.h/2))
         t:free()
     end
+    local function progressRing(cx,cy,p,scale)
+        for i=0,39 do
+            local theta=math.pi*i/20
+            dot(cx+127*scale*math.sin(theta),cy-127*scale*math.cos(theta),(p and i<round(p*40) and 9 or 4)*scale,W)
+        end
+        label(p and math.max(1,math.min(99,round(p*100))).."%" or "GO",cx-115*scale,cy,230*scale,59*scale,W,true,true)
+    end
     local function soften(x,y,w,h)
         bb:lightenRect(X(x),Y(y),px(w),px(h),0.20)
     end
@@ -494,11 +501,7 @@ function View:draw(bb)
         local p=b and b.progress
         rect(338,560,378,16,W) rect(341,563,372,10,K)
         if p then rect(341,563,372*p,10,W) end
-        for i=0,39 do
-            local theta=math.pi*i/20
-            dot(886+127*math.sin(theta),438-127*math.cos(theta),p and i<round(p*40) and 9 or 4,W)
-        end
-        label(p and math.max(1,math.min(99,round(p*100))).."%" or "GO",771,438,230,59,W,true,true)
+        progressRing(886,438,p,1)
         if b and b.finished then soften(29,227,1022,422) end
         for j=1,3 do
             local i=1+(self.page-1)*3+j
@@ -506,6 +509,11 @@ function View:draw(bb)
             local book=self:book(self.list[i],256,346)
             if book then
                 cover(book,x+36,789,256,346)
+                if book.progress and book.progress>0 and book.progress<1 and not book.finished then
+                    soften(x+36,789,256,346)
+                    dot(x+164,962,88,K)
+                    progressRing(x+164,962,book.progress,0.6)
+                end
                 label(book.title,x,1175,322,29,K,false,true)
                 label(book.author,x,1219,322,24)
                 if book.finished then soften(x,788,329,458) end

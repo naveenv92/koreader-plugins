@@ -191,7 +191,9 @@ local cases={zero={percent_finished=0},held={percent_finished=.5,status="abandon
 stats.getBookInfo=function(file)return cases[file] or {} end
 history.hist={}
 for i,f in ipairs({"zero","held","done","a","new","a","full","b"}) do history.hist[i]={file=f} end
+labels={} tints=0
 tap(100,1350) assert(#top.list==2 and top.list[1].path=="a" and top.list[2].path=="b")
+assert(labels["54%"] and labels["30%"] and tints==1)
 tap(980,1350) cases.a.percent_finished=0 cases.b.percent_finished=0 tap(100,1350)
 assert(#top.list==0)
 print("PASS | finished book dialog, zero, unknown, held and completed filters, deduplication, empty view, reset refresh")
