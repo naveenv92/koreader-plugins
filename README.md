@@ -9,6 +9,7 @@ Independent plugins for [KOReader](https://github.com/koreader/koreader). Each f
 **0.6 beta** targets KOReader 2026.07.2 on the 11th-generation Kindle Paperwhite in portrait mode.
 
 - **Library** shows books in progress. When the list is empty, choose **Browse Files** to start a book.
+- **Reading stats** show pages and time for today and the year to date, plus a streak for consecutive days with at least 10 minutes of reading. Uses KOReader’s Statistics plugin.
 - **Files** keeps your author folders and displays covers, titles, authors and reading progress. Tap a finished book to resume or start over.
 - **Navigation** remembers your folder and page when you return from reading. Swipe right to go back, left to go forward and down for the KOReader menu.
 - **Sleep cover** frames the current cover with a dotted progress strip, page count and battery level. You can turn it off in Dot Shelf.

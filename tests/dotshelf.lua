@@ -21,6 +21,12 @@ mock('ui/widget/textwidget',widget)
 mock('ui/widget/imagewidget',widget)
 mock('logger',{warn=function(...)error(table.concat({...},' '))end})
 mock('libs/libkoreader-lfs',{attributes=function(f)if f~='missing' then return 'file' end end})
+mock("datastorage",{getSettingsDir=function() return "/settings" end})
+local days
+mock("lua-ljsqlite3/init",{open=function(path,mode)
+ assert(path=="/settings/statistics.sqlite3" and mode=="ro")
+ return {exec=function() return days end,close=function() end}
+end})
 local history=mock('readhistory',{hist={}})
 mock('ui/widget/booklist',{getBookInfo=function()return {percent_finished=.42} end})
 local top
@@ -68,7 +74,7 @@ swipe("east") assert(not top.path and top.page==3)
 tap(985,143)
 print("PASS | right back, left forward, Files to Library, nested author folders, boundary pages")
 open() assert(top.pages==3) top:onShelfSwipe(nil,{direction='west'}) tap(500,800) assert(opened=='6')
-open() tap(300,350) assert(opened=='1')
+open() opened=nil tap(300,710) assert(not opened) tap(300,350) assert(opened=='1')
 open() tap(780,120) assert(opened=='search')
 open() tap(985,143) assert(top==nil)
 m.dotshelf.sub_item_table[2].callback() top=fm plugin:new{ui=fm} assert(top.fm==fm)
@@ -203,7 +209,12 @@ for _,size in ipairs({{1000,1500},{2000,900},{500,500},{600,1300}}) do
  assert(window.ready and lay[1]==img and math.abs(2*lay.left+img.width-1236)<=1)
  assert(math.abs(img.width/img.height-size[1]/size[2])<.01)
  labels={} lay:paintTo(bb)
- assert(labels["PAGE 0 / 676"] and labels["0%"] and labels["BAT 88%"])
+ assert(not labels["PAGE 0 / 676"] and labels["0%"] and labels["BATT 88%"])
+ local dots=0
+ lay:footer({paintRect=function(_,x,y,w,h)
+    if y<1380*1648/1440 then dots=dots+1 end
+ end})
+ assert(dots>0)
 end
 sleep=false ss:setup() assert(ss.show_message)
 sleep=true ss.prefix="poweroff_" ss:setup() assert(ss.show_message)
@@ -222,3 +233,14 @@ end
 swipe('west') assert(top.path==root)
 swipe('east') assert(not top.path)
 print('PASS | BATT label, empty Home to Files and back')
+
+days={ago={0,1,2,3,4},this_year={1,1,0,0,0},pages={8,27,4,3,2},elapsed={599,3601,600,599,900}}
+tap(980,1350) labels={} tap(100,1350)
+assert(labels["8"] and labels["35"] and labels["9m"] and labels["1h 10m"] and labels["2 days"])
+days.elapsed[1]=600
+tap(980,1350) labels={} tap(100,1350)
+assert(labels["10m"] and labels["3 days"])
+days.ago={0,2}
+tap(980,1350) labels={} tap(100,1350)
+assert(labels["1 day"])
+print("PASS | daily and annual totals, ten-minute threshold, year boundary and missed day")

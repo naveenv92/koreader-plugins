@@ -18,6 +18,13 @@ books stay off Home. Files still lists all your accessible books.
 No active entries? Tap BROWSE FILES to pick your next book.
 Tap the black card or a cover to read. The top bar shows BATT and the charge level.
 
+READING STATS
+Home shows pages and reading time for today and the year to date (YTD).
+Each book page counts once per local day. All recorded reading time counts.
+Read at least 10 minutes in a day to extend your streak. Yesterday's streak
+stays visible until today qualifies or the day ends. Enable KOReader's
+Statistics plugin to record activity. Dashes mean statistics are unavailable.
+
 SWIPES IN DOT SHELF
 Swipe left for the next page, right for the previous page.
 Swipe right on the first page of a folder to return to its parent page.
@@ -45,7 +52,7 @@ Enabled by default for KOReader's current-book-cover sleep mode only.
 Leave KOReader running and press the power button. A centered cover fits
 within 88% of the width and 83% of the height, preserving its proportions.
 The frame and status strip replace the normal cover message during sleep.
-PAUSED, current and total pages, battery level and a dotted progress strip
+The dot-matrix page count, BATT level and dotted progress strip
 use available KOReader values at sleep time. The sleep cover follows the
 current or last book, even at zero progress. It is independent of Home.
 Excluded books, unavailable covers and other modes use KOReader's fallback.

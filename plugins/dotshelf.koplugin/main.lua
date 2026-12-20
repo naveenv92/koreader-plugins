@@ -29,11 +29,29 @@ end
 local sleepKey="dotshelf_sleep"
 local function sleepEnabled() return G_reader_settings:readSetting(sleepKey)~=false end
 local Sleep=Input:extend{}
-local letters={
-    P={30,17,17,30,16,16,16}, A={14,17,17,31,17,17,17},
-    U={17,17,17,17,17,17,14}, S={15,16,16,14,1,1,30},
-    E={31,16,16,30,16,16,31}, D={30,17,17,17,17,17,30},
+local glyph={
+    L={16,16,16,16,16,16,31},I={31,4,4,4,4,4,31},B={30,17,17,30,17,17,30},
+    R={30,17,17,30,20,18,17},A={14,17,17,31,17,17,17},Y={17,17,10,4,4,4,4},
+    F={31,16,16,30,16,16,16},E={31,16,16,30,16,16,31},S={15,16,16,14,1,1,30},
+    P={30,17,17,30,16,16,16},G={14,17,16,23,17,17,14},
+    ["0"]={14,17,19,21,25,17,14},["1"]={4,12,4,4,4,4,14},
+    ["2"]={14,17,1,2,4,8,31},["3"]={30,1,1,14,1,1,30},
+    ["4"]={2,6,10,18,31,2,2},["5"]={31,16,16,30,1,1,30},
+    ["6"]={14,16,16,30,17,17,14},["7"]={31,1,2,4,8,8,8},
+    ["8"]={14,17,17,14,17,17,14},["9"]={14,17,17,15,1,1,14},
+    ["/"]={1,1,2,4,8,16,16},[" "]={},
 }
+local function matrix(dot,text,x,y,step,advance,radius)
+    for i=1,#text do
+        for row,bits in ipairs(glyph[text:sub(i,i)]) do
+            for col=0,4 do
+                if math.floor(bits/2^(4-col))%2==1 then
+                    dot(x+(i-1)*advance+col*step,y+(row-1)*step,radius)
+                end
+            end
+        end
+    end
+end
 function Sleep:footer(bb)
     local w,h=self.dimen.w,self.dimen.h
     local function x(n) return round(n*w/1080) end
@@ -52,18 +70,12 @@ function Sleep:footer(bb)
             bb:paintRect(x(cx)-dx,y(cy)+dy,2*dx+1,1,K)
         end
     end
-    for i=1,6 do
-        local letter=("PAUSED"):sub(i,i)
-        for row,bits in ipairs(letters[letter]) do
-            for col=0,4 do
-                if math.floor(bits/2^(4-col))%2==1 then
-                    dot(63+(i-1)*47+col*7,1316+row*7,2.7)
-                end
-            end
-        end
+    if self.pages then
+        local text="PAGE "..self.pages
+        local step=math.min(7,690/(6*#text))
+        matrix(dot,text,63,1344-3*step,step,6*step,step*.39)
     end
-    label(self.pages and ("PAGE "..self.pages) or "DOT SHELF",350,1344,390,28)
-    if self.battery then label("BAT "..self.battery.."%",760,1344,260,28) end
+    if self.battery then label("BATT "..self.battery.."%",760,1344,260,28) end
     if self.progress then
         for i=1,40 do
             dot(65+(i-1)*21,1400,i<=round(self.progress*.4) and 6 or 2)
@@ -97,7 +109,7 @@ local function sleepLayout(ss,img)
         left=round((w-cw)/2),top=round((.90*h-ch)/2)}
     local data=optional(function() return ss.ui.bookinfo:expandString("%c|%t|%p|%b") end) or ""
     local cur,total,pct,bat=data:match("^([^|]*)|([^|]*)|([^|]*)|([^|]*)$")
-    if tonumber(cur) and tonumber(total) and tonumber(total)>0 then
+    if cur and cur:match("^%d+$") and total:match("^%d+$") and tonumber(total)>0 then
         layout.pages=cur.." / "..total
     end
     local number=tonumber((pct or ""):match("%d+"))
@@ -213,8 +225,50 @@ local function activeBooks()
     for _,entry in ipairs(require("readhistory").hist or {}) do add(entry.file) end
     return list
 end
+local function duration(seconds)
+    local minutes=math.floor(seconds/60)
+    if minutes<60 then return minutes.."m" end
+    return ("%dh %02dm"):format(math.floor(minutes/60),minutes%60)
+end
+local function readingStats()
+    local path=require("datastorage"):getSettingsDir().."/statistics.sqlite3"
+    if lfs.attributes(path,"mode")~="file" then return end
+    local db=require("lua-ljsqlite3/init").open(path,"ro")
+    local ok,rows=pcall(db.exec,db,[[
+        SELECT julianday('now','localtime','start of day') - julianday(day) AS ago,
+               day >= date('now','localtime','start of year') AS this_year,
+               count(*) AS pages, sum(seconds) AS elapsed
+        FROM (
+            SELECT date(start_time,'unixepoch','localtime') AS day, sum(duration) AS seconds
+            FROM page_stat_data WHERE start_time <= strftime('%s','now') AND duration > 0
+            GROUP BY day, id_book, page
+        )
+        GROUP BY day ORDER BY day DESC;
+    ]])
+    db:close()
+    if not ok then error(rows) end
+    local pages,time,yearPages,yearTime,streak=0,0,0,0,0
+    -- Yesterday still counts while today is below ten minutes.
+    local nextDay=1
+    for i=1,rows and #rows.ago or 0 do
+        local ago,n,seconds=tonumber(rows.ago[i]),tonumber(rows.pages[i]),tonumber(rows.elapsed[i])
+        if ago==0 then pages,time=n,seconds end
+        if tonumber(rows.this_year[i])==1 then
+            yearPages,yearTime=yearPages+n,yearTime+seconds
+        end
+        if ago>nextDay and tonumber(rows.this_year[i])==0 then break end
+        if (ago==0 or ago==nextDay) and seconds>=600 then
+            streak=streak+1
+            nextDay=ago+1
+        end
+    end
+    return {pages,duration(time),yearPages,duration(yearTime),streak..(streak==1 and " day" or " days")}
+end
 function View:load(path,page)
-    if not path and (not self.recent or self.path) then self.recent=activeBooks() end
+    if not path and (not self.recent or self.path) then
+        self.recent=activeBooks()
+        self.stats=optional(readingStats)
+    end
     local list=self.recent
     if path then
         list={}
@@ -284,11 +338,6 @@ function View:book(item,w,h)
     end)
     return b
 end
-local glyph={
-    L={16,16,16,16,16,16,31},I={31,4,4,4,4,4,31},B={30,17,17,30,17,17,30},
-    R={30,17,17,30,20,18,17},A={14,17,17,31,17,17,17},Y={17,17,10,4,4,4,4},
-    F={31,16,16,30,16,16,16},E={31,16,16,30,16,16,31},S={15,16,16,14,1,1,30},
-}
 function View:draw(bb)
     local s=self.scale
     local function px(v) return round(v*s) end
@@ -336,16 +385,20 @@ function View:draw(bb)
     local battery=optional(function() return Device:getPowerDevice():getCapacity() end)
     label(battery and ("BATT "..battery.."%") or "BATT --",850,35,204,30,K,true)
     local title=self.path and "FILES" or "LIBRARY"
-    for i=1,#title do
-        for j,bits in ipairs(glyph[title:sub(i,i)]) do
-            for k=0,4 do
-                if math.floor(bits/2^(4-k))%2==1 then dot(42+(i-1)*92+k*15,83+j*15,6) end
-            end
-        end
-    end
+    matrix(dot,title,42,98,15,92,6)
     label(self.path and "BACK" or "SEARCH",712,143,177,28,K,true,true)
     dot(985,143,46) dot(985,143,42,W)
     label("X",939,143,92,42,K,true)
+    if not self.path then
+        local y=#self.list==0 and 300 or 710
+        for i,title in ipairs({"PAGES TODAY","TIME TODAY","PAGES YTD","TIME YTD","STREAK"}) do
+            local x=30+(i-1)*204
+            if i>1 then rect(x,y-34,2,68) end
+            label(title,x,y-23,204,21,K,true)
+            label(self.stats and self.stats[i] or "--",x+4,y+18,196,32,K,true,true)
+        end
+        rect(30,y+58,1020,2)
+    end
     if self.path then
         label(name(self.path),36,262,1008,38,K,false,true)
         for j=1,self.rows do
@@ -449,12 +502,12 @@ function View:draw(bb)
         for j=1,3 do
             local i=1+(self.page-1)*3+j
             local x=30+(j-1)*346
-            local book=self:book(self.list[i],328,443)
+            local book=self:book(self.list[i],256,346)
             if book then
-                cover(book,x,692,328,443)
+                cover(book,x+36,789,256,346)
                 label(book.title,x,1175,322,29,K,false,true)
                 label(book.author,x,1219,322,24)
-                if book.finished then soften(x,691,329,555) end
+                if book.finished then soften(x,788,329,458) end
             elseif j==1 then
                 label("Open Files to browse your author folders",30,926,1020,32,K,true)
                 break
@@ -652,7 +705,7 @@ function View:onShelfTap(_,g)
     elseif y<=648 then
         item=self.list[1]
         if not item then return self:openFiles() end
-    elseif y>=678 then
+    elseif y>=770 then
         if not self.list[2] then return self:openFiles() end
         item=self.list[2+(self.page-1)*3+math.floor(x/360)]
     end
