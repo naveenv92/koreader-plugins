@@ -547,6 +547,7 @@ function View:onClose()
     return true
 end
 function View:onBack() return self:onClose() end
+function View:onExit() self:onClose() end
 function View:onSetDimensions() return self:onClose() end
 function View:change(path,page)
     local ok,err=pcall(self.load,self,path,page)

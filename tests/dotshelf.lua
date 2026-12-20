@@ -77,6 +77,7 @@ open() assert(top.pages==3) top:onShelfSwipe(nil,{direction='west'}) tap(500,800
 open() opened=nil tap(300,710) assert(not opened) tap(300,350) assert(opened=='1')
 open() tap(780,120) assert(opened=='search')
 open() tap(985,143) assert(top==nil)
+open() top:onExit() assert(top==nil and p.shelf_view==nil)
 m.dotshelf.sub_item_table[2].callback() top=fm plugin:new{ui=fm} assert(top.fm==fm)
 print('PASS | layout bounds, empty history, missing file and cover, folders, back, pages, recent books, resume, search, close, startup')
 local labels,images={},0
